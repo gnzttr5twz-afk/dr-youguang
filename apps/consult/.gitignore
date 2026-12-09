@@ -1,0 +1,13 @@
+node_modules
+dist
+.env
+.env.local
+.DS_Store
+*.log
+playwright-report
+test-results
+.vite
+coverage
+public/mediapipe/wasm/**
+public/mediapipe/*.task
+public/fonts/*.woff2

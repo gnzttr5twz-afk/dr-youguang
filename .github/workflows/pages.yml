@@ -1,0 +1,65 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/eye/package-lock.json
+            apps/consult/package-lock.json
+
+      - name: Build eye
+        working-directory: apps/eye
+        run: npm ci && npm run build
+
+      - name: Build consult
+        working-directory: apps/consult
+        run: npm ci && npm run build
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/sleep _site/eye _site/consult
+          cp index.html _site/index.html
+          cp -a apps/sleep/index.html apps/sleep/manifest.json apps/sleep/sw.js _site/sleep/
+          cp -a apps/sleep/css apps/sleep/js apps/sleep/audio apps/sleep/voice apps/sleep/icons _site/sleep/
+          cp -a apps/eye/dist/. _site/eye/
+          cp -a apps/consult/dist/. _site/consult/
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

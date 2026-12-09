@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="零藍光護眼・四階段閉眼語音與冥想聲景。Dr. 有光 眼球助眠引導。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Dr. 有光">
+  <title>Dr. 有光 眼球助眠引導</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div id="blackout" hidden>
+    <button type="button" id="blackout-exit" aria-label="離開純黑畫面，需輕觸兩次">
+      <span id="blackout-hint"></span>
+    </button>
+  </div>
+  <main class="app">
+    <header class="top">
+      <div>
+        <h1>Dr. 有光 眼球助眠引導</h1>
+        <p class="sub">零藍光護眼・四階段閉眼語音與冥想聲景</p>
+      </div>
+      <button type="button" id="blackout-btn" class="pill">純黑引導</button>
+    </header>
+
+    <p id="audio-hint" class="audio-hint" hidden>請關閉靜音模式並調高音量</p>
+
+    <section class="card">
+      <div class="row spread">
+        <p id="stage-label" class="kicker">階段 0/4・待機準備</p>
+        <p id="cycle-label" class="kicker">預計循環：3 輪</p>
+      </div>
+      <div class="bars" id="bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="eyes eye-idle" id="eyes" aria-hidden="true">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <span class="orbit left"><span class="pupil"></span></span>
+        <span class="orbit right"><span class="pupil"></span></span>
+      </div>
+      <h2 id="prompt">閉上雙眼，放鬆身心</h2>
+      <p id="hint" class="hint">設定循環次數與冥想曲目後，按下「開始引導」，即可閉眼跟隨語音。</p>
+      <div class="row spread meta">
+        <p id="next-label">下一階段：階段 1/4・閉眼放鬆準備</p>
+        <p id="sentence-label">句子：-/-</p>
+      </div>
+      <p id="engine" class="engine">引擎狀態：語音與階段計時器就緒</p>
+    </section>
+
+    <div class="controls">
+      <div class="row gap">
+        <button type="button" id="start" class="btn primary">▶ 開始引導</button>
+        <button type="button" id="stop" class="btn ghost" disabled>■ 停止</button>
+      </div>
+      <div class="three">
+        <button type="button" id="prev" class="btn small" disabled>← 上一步</button>
+        <button type="button" id="next" class="btn small" disabled>下一步 →</button>
+        <button type="button" id="skip" class="btn small" disabled>跳至下一階段 ⏭</button>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="row spread head">
+        <h3>引導循環次數</h3>
+        <p class="aside">結束後自動 15 秒漸弱淡出</p>
+      </div>
+      <div class="seg" id="cycles" role="group" aria-label="引導循環次數">
+        <button type="button" data-cycles="2" aria-pressed="false">2 輪</button>
+        <button type="button" data-cycles="3" aria-pressed="true">3 輪</button>
+        <button type="button" data-cycles="5" aria-pressed="false">5 輪</button>
+        <button type="button" data-cycles="0" aria-pressed="false">持續播放</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="row spread head">
+        <h3>動作間隔緩衝</h3>
+        <p class="aside" id="buffer-readout">+10 秒（深緩停留）</p>
+      </div>
+      <input id="buffer" type="range" min="0" max="20" step="10" value="10" aria-label="動作間隔緩衝">
+      <div class="range-labels">
+        <span>標準（0 秒）</span>
+        <span>間隔延長（+10 秒）</span>
+        <span>最長（+20 秒）</span>
+      </div>
+    </section>
+
+    <section class="panel" id="voice-panel">
+      <div class="row spread head">
+        <h3>中文語音引導</h3>
+        <label class="switch">
+          <input type="checkbox" id="voice-enabled" checked aria-label="開啟中文語音引導">
+          <span class="track"></span>
+        </label>
+      </div>
+      <div class="seg" id="gender" role="group" aria-label="聲線">
+        <button type="button" data-gender="female" aria-pressed="true">女聲</button>
+        <button type="button" data-gender="male" aria-pressed="false">男聲</button>
+      </div>
+      <p id="male-note" class="note" hidden></p>
+      <p class="fine">女聲是輕柔的媽媽聲，男聲是沉穩的男聲。兩種都是預錄真人語音，會和搖籃聲景一起播出。</p>
+      <div id="device-voice" hidden>
+        <label class="field">若預錄語音無法播放，改用裝置語音
+          <select id="voice-select" aria-label="裝置上的中文語音"></select>
+        </label>
+        <p id="voice-note" class="note" hidden></p>
+      </div>
+      <button type="button" id="test-voice" class="btn small">測試語音</button>
+      <label class="field">音量 <span id="vol-readout">72%</span>
+        <input id="voice-volume" type="range" min="0" max="100" step="1" value="72" aria-label="語音音量">
+      </label>
+      <label class="field">快慢微調 <span id="rate-readout">0.70× 極慢</span>
+        <input id="voice-rate" type="range" min="55" max="100" step="5" value="70" aria-label="快慢微調">
+      </label>
+      <p class="fine">真人語音已經放得很慢。這個滑桿只做一點點快慢微調，避免把聲音拉尖。</p>
+    </section>
+
+    <section class="panel">
+      <div class="row spread head">
+        <h3>冥想聲景</h3>
+        <button type="button" id="music-mute" class="btn tiny" aria-pressed="false">靜音</button>
+      </div>
+      <div class="tracks" id="tracks" role="radiogroup" aria-label="背景聲景">
+        <button type="button" role="radio" data-track="0" aria-checked="true">月光頌缽・深眠頻率</button>
+        <button type="button" role="radio" data-track="1" aria-checked="false">輕柔音樂盒・搖籃曲</button>
+        <button type="button" role="radio" data-track="2" aria-checked="false">溫暖弦樂・搖籃慢搖</button>
+        <button type="button" role="radio" data-track="3" aria-checked="false">遠處細雨・暖絨微聲</button>
+        <button type="button" role="radio" data-track="4" aria-checked="false">溫暖潮汐・搖籃呼吸</button>
+      </div>
+      <label class="check"><input type="checkbox" id="music-rotate"> 每輪更換曲目</label>
+      <label class="field">背景音量 <span id="music-vol-readout">48%</span>
+        <input id="music-volume" type="range" min="0" max="100" step="1" value="48" aria-label="背景音量">
+      </label>
+      <p class="fine">聲景以 432Hz 為基音。溫暖潮汐是法國 Étretat 卵石灘實錄，KaleidacousticsAudio，Freesound 630434，CC0。引導語音是預錄的，第一次會下載。</p>
+    </section>
+
+    <footer class="disclaimer">
+      <p>本引導是放鬆輔助，不是醫療建議或療程。若眼睛不適、暈眩或不適，請停止並諮詢合格專業人員。</p>
+      <p class="fine">可用 Safari「加入主畫面」離線開啟。開始引導後會盡量保持螢幕喚醒。</p>
+    </footer>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

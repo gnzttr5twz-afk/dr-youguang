@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: dr-youguang
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: IMAGE_PROVIDER
+        value: openai
+      - key: IMAGE_API_KEY
+        sync: false

@@ -1,0 +1,19 @@
+{
+  "name": "Dr. 有光 自我驗光",
+  "short_name": "有光驗光",
+  "description": "在家估計近視、散光與老花度數。不是處方。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3efe6",
+  "theme_color": "#0c6b66",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
